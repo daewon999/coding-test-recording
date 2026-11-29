@@ -132,7 +132,7 @@ function SolutionEditForm({ solutionId }: { solutionId: number }) {
             풀이 정보
           </h2>
 
-          <SolutionFields form={form} onChange={change} />
+          <SolutionFields form={form} onChange={change} disabled={isSubmitting} />
         </fieldset>
 
         <div className="flex justify-end gap-3">

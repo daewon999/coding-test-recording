@@ -226,7 +226,7 @@ export default function SolutionCreatePage() {
           </h2>
 
           {/* 공통폼으로 입력칸 대체 */}
-          <SolutionFields form={form} onChange={change} />
+          <SolutionFields form={form} onChange={change} disabled={isSubmitting} />
         </fieldset>
 
         {candidates.length > 0 && (
