@@ -1,9 +1,10 @@
-import { Code2, LayoutDashboard, BookOpen, Plus } from 'lucide-react';
+import { Code2, LayoutDashboard, BookOpen, Library, Plus } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 
 const menus = [
   { to: '/', label: '대시보드', icon: LayoutDashboard },
   { to: '/solutions', label: '풀이 기록', icon: BookOpen },
+  { to: '/workbooks', label: '내 문제집', icon: Library, disabled: true },
   { to: '/solutions/new', label: '새 풀이 작성', icon: Plus },
 ];
 
@@ -17,8 +18,19 @@ function AppLayout() {
           <span className="font-semibold">풀이 기록장</span>
         </div>
 
-        <nav aria-label="주 메뉴" className="flex gap-2 p-3 md:flex-col">
-          {menus.map(({ to, label, icon: Icon }) => (
+        <nav aria-label="주 메뉴" className="flex flex-wrap gap-2 p-3 md:flex-col">
+          {menus.map(({ to, label, icon: Icon, disabled }) => disabled ? (
+            <button
+              key={to}
+              type="button"
+              disabled
+              title="준비 중인 기능입니다"
+              className="flex cursor-not-allowed items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400"
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          ) : (
             <NavLink
               key={to}
               to={to}
