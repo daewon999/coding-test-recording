@@ -4,7 +4,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 const menus = [
   { to: '/', label: '대시보드', icon: LayoutDashboard },
   { to: '/solutions', label: '풀이 기록', icon: BookOpen },
-  { to: '/workbooks', label: '내 문제집', icon: Library, disabled: true },
+  { to: '/workbooks', label: '내 문제집', icon: Library, disabled: false },
   { to: '/solutions/new', label: '새 풀이 작성', icon: Plus },
 ];
 
@@ -34,7 +34,7 @@ function AppLayout() {
             <NavLink
               key={to}
               to={to}
-              end
+              end={to !== '/workbooks'}
               className={({ isActive }) =>
                 `flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
