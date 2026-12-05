@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
 import AppLayout from './components/layout/AppLayout';
 import MainPage from './pages/MainPage';
@@ -8,6 +8,8 @@ import SolutionCreatePage from './pages/SolutionCreatePage';
 import SolutionEditPage from './pages/SolutionEditPage';
 
 import WorkbookCreatePage from './pages/WorkbookCreatePage';
+import WorkbookListPage from './pages/WorkbookListPage';
+import WorkbookDetailPage from './pages/WorkbookDetailPage';
 
 function App() {
   return (
@@ -18,8 +20,10 @@ function App() {
         <Route element={<AppLayout />}>
           {/* 메인 페이지 */}
           <Route path="/" element={<MainPage />} />
-          <Route path="/workbooks" element={<Navigate to="/workbooks/new" replace />} />
+          <Route path="/workbooks" element={<WorkbookListPage />} />
           <Route path="/workbooks/new" element={<WorkbookCreatePage />} />
+          <Route path="/workbooks/:workbookId" element={<WorkbookDetailPage />} />
+          <Route path="/workbooks/:workbookId/edit" element={<WorkbookDetailPage edit />} />
           {/* 풀이 전체 목록 페이지 */}
           <Route path="/solutions" element={<SolutionListPage />} />
           {/* 문제풀이 저장페이지 */}

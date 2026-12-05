@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Library, Search } from 'lucide-react';
-import { createWorkbook, getWorkbookProblems } from '../api/workbookAPI';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Library, Search } from 'lucide-react';
+import { createWorkbook, getWorkbookProblems, updateWorkbook } from '../api/workbookAPI';
 import type { Problem } from '../types/problem';
 import type { Workbook } from '../types/workbook';
 
@@ -10,21 +10,22 @@ const cardClass = 'rounded-xl border border-zinc-200 bg-white p-5 shadow-sm md:p
 const buttonClass = 'rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50';
 const platforms: Record<string, string> = { BOJ: '백준', PROGRAMMERS: '프로그래머스', LEETCODE: 'LeetCode', OTHER: '기타' };
 
-export default function WorkbookCreatePage() {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [problems, setProblems] = useState<Problem[]>([]);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+export default function WorkbookCreatePage({ workbook }: { workbook?: Workbook }) {
+  const navigate = useNavigate();
+  const [title, setTitle] = useState(workbook?.title ?? '');
+  const [description, setDescription] = useState(workbook?.description ?? '');
+  const [problems, setProblems] = useState<Problem[]>(workbook?.problems ?? []);
+  const [selectedIds, setSelectedIds] = useState<number[]>(workbook?.problems.map(problem => problem.id) ?? []);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [reload, setReload] = useState(0);
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState<Workbook | null>(null);
+
   const submitting = useRef(false);
   const titleInput = useRef<HTMLInputElement>(null);
-  const successHeading = useRef<HTMLHeadingElement>(null);
+
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,9 +39,7 @@ export default function WorkbookCreatePage() {
     return () => controller.abort();
   }, [reload]);
 
-  useEffect(() => {
-    if (saved) successHeading.current?.focus();
-  }, [saved]);
+
 
   const search = query.trim().toLocaleLowerCase();
   const visibleProblems = problems.filter(problem =>
@@ -64,7 +63,9 @@ export default function WorkbookCreatePage() {
     setSaving(true);
     setSaveError('');
     try {
-      setSaved(await createWorkbook({ title: title.trim(), description: description.trim(), problemIds: selectedIds }));
+      const request = { title: title.trim(), description: description.trim(), problemIds: selectedIds };
+      const result = workbook ? await updateWorkbook(workbook.id, request) : await createWorkbook(request);
+      navigate('/workbooks/' + result.id, { replace: true });
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : '저장 중 오류가 발생했습니다.');
     } finally {
@@ -73,35 +74,12 @@ export default function WorkbookCreatePage() {
     }
   }
 
-  if (saved) return (
-    <main className="mx-auto max-w-4xl px-4 py-8 md:px-8">
-      <section className={cardClass}>
-        <CheckCircle2 className="mb-4 text-green-600" size={32} aria-hidden="true" />
-        <h1 ref={successHeading} tabIndex={-1} className="text-2xl font-semibold focus:outline-none">문제집을 만들었어요</h1>
-        <h2 className="mt-6 break-words text-lg font-semibold">{saved.title}</h2>
-        {saved.description && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-zinc-600">{saved.description}</p>}
-        <p className="mt-4 text-sm text-zinc-500">담은 문제 {saved.problemCount}개</p>
-        {saved.problems.length > 0 ? <ul className="mt-3 divide-y divide-zinc-100">
-          {saved.problems.map(problem => <li key={problem.id} className="break-words py-3 text-sm">
-            <span className="mr-2 text-zinc-500">{platforms[problem.platform] || problem.platform} {problem.problemNumber}</span>{problem.title}
-          </li>)}
-        </ul> : <p className="mt-3 text-sm text-zinc-500">빈 문제집으로 저장했습니다.</p>}
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <button type="button" className={buttonClass} onClick={() => {
-            setTitle(''); setDescription(''); setSelectedIds([]); setQuery(''); setSaved(null);
-          }}>새 문제집 만들기</button>
-          <Link to="/" className="text-sm text-zinc-600 hover:text-zinc-900">대시보드로</Link>
-        </div>
-      </section>
-    </main>
-  );
-
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 md:px-8">
-      <Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-900"><ArrowLeft size={16} aria-hidden="true" />대시보드로</Link>
+      <Link to={workbook ? `/workbooks/${workbook.id}` : "/workbooks"} className="mb-6 inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-900"><ArrowLeft size={16} aria-hidden="true" />{workbook ? "문제집으로" : "문제집 목록으로"}</Link>
       <header className="mb-8">
         <div className="mb-3 inline-flex rounded-xl bg-blue-50 p-3 text-blue-600"><Library size={24} aria-hidden="true" /></div>
-        <h1 className="text-2xl font-semibold tracking-tight">새 문제집 만들기</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{workbook ? "문제집 수정" : "새 문제집 만들기"}</h1>
         <p className="mt-2 text-sm text-zinc-500">기록해 둔 문제를 모아 나만의 복습 목록을 만들어보세요.</p>
       </header>
       <form onSubmit={handleSubmit} aria-busy={saving} className="space-y-6">
@@ -143,7 +121,7 @@ export default function WorkbookCreatePage() {
         {saveError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{saveError}</p>}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-5">
           <p className="text-sm text-zinc-600">{selectedIds.length > 0 ? `${selectedIds.length}개 문제를 담아 저장합니다.` : '빈 문제집으로 저장합니다.'}</p>
-          <button type="submit" disabled={saving} className={buttonClass}>{saving ? '저장 중...' : '문제집 만들기'}</button>
+          <button type="submit" disabled={saving} className={buttonClass}>{saving ? '저장 중...' : workbook ? '변경 내용 저장' : '문제집 만들기'}</button>
         </div>
       </form>
     </main>
