@@ -5,6 +5,7 @@ import type { Solution } from '../types/solution';
 import StatsSection from '../components/main/StatsSection';
 import RecentSolutionsSection from '../components/main/RecentSolutionsSection';
 import ActivityCalendar from '../components/main/ActivityCalendar';
+import UpcomingExams from '../components/main/UpcomingExams';
 
 function MainPage() {
   const [solutions, setSolutions] = useState<Solution[]>([]);
@@ -64,6 +65,7 @@ function MainPage() {
       />
 
       <ActivityCalendar />
+      <UpcomingExams />
 
       <RecentSolutionsSection
         solutions={solutions}

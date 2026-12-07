@@ -10,6 +10,7 @@ import SolutionEditPage from './pages/SolutionEditPage';
 import WorkbookCreatePage from './pages/WorkbookCreatePage';
 import WorkbookListPage from './pages/WorkbookListPage';
 import WorkbookDetailPage from './pages/WorkbookDetailPage';
+import ExamPage from './pages/ExamPage';
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Route element={<AppLayout />}>
           {/* 메인 페이지 */}
           <Route path="/" element={<MainPage />} />
+          <Route path="/exams" element={<ExamPage />} />
           <Route path="/workbooks" element={<WorkbookListPage />} />
           <Route path="/workbooks/new" element={<WorkbookCreatePage />} />
           <Route path="/workbooks/:workbookId" element={<WorkbookDetailPage />} />
