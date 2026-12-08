@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { deleteSolution, deleteSolutionsByProblemId, getSolutionById, getSolutionsByProblemId, } from '../api/solutionAPI';
 import type { Solution } from '../types/solution';
+import ProblemContentSection from '../components/solution/ProblemContentSection';
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 
 function SolutionDetailPage() {
@@ -12,6 +13,7 @@ function SolutionDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const savedMessage = (location.state as { savedMessage?: string } | null)?.savedMessage;
+  const problemContentDraft = (location.state as { problemContentDraft?: string } | null)?.problemContentDraft;
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const deleting = useRef(false);
@@ -292,11 +294,20 @@ function SolutionDetailPage() {
         </dl>
       </section>
 
+      <ProblemContentSection key={solutionId} problemId={solution.problemId}
+        initialDraft={problemContentDraft}
+        onDraftDismissed={() => {
+          if (problemContentDraft !== undefined) navigate(location.pathname, {
+            replace: true, state: { savedMessage },
+          });
+        }} />
+
       <section className="mt-6 space-y-4">
         <h2 className="text-lg font-semibold text-zinc-900">
           풀이 이력 ({solutions.length}개)
         </h2>
 
+        <a href="#problem-content-section" className="inline-block text-sm text-blue-600 underline">문제 내용 보기·수정</a>
         {sortedSolutions.map((item) => (
           <details
             key={item.id}

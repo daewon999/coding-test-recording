@@ -6,7 +6,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
 import { recordSolution } from '../api/solutionAPI';
-import type { Problem } from '../types/problem';
+import { PROBLEM_CONTENT_MAX_LENGTH, type Problem } from '../types/problem';
+import ProblemContentField from '../components/solution/ProblemContentField';
 
 function getTodayString(): string {
   const today = new Date();
@@ -28,6 +29,7 @@ export default function SolutionCreatePage() {
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [tags, setTags] = useState('');
+  const [content, setContent] = useState('');
 
   const [form, setForm] = useState<SolutionUpdateRequest>(() => ({
     language: 'Python', code: '', memo: '',
@@ -60,6 +62,10 @@ export default function SolutionCreatePage() {
       setMessage('기존 문제 또는 새 문제로 저장을 선택해주세요.');
       return;
     }
+    if (content.length > PROBLEM_CONTENT_MAX_LENGTH) {
+      setMessage('문제 내용은 20,000자 이내로 입력해주세요.');
+      return;
+    }
     const validationError = validateSolution(form);
     if (validationError) {
       setMessage(validationError);
@@ -71,7 +77,7 @@ export default function SolutionCreatePage() {
 
     try {
       const result = await recordSolution({
-        problem: { platform, problemNumber, title, url, tags },
+        problem: { platform, problemNumber, title, url, tags, content },
         solution: form,
         selectedProblemId: choice && choice !== 'new' ? Number(choice) : null,
         createNew: choice === 'new',
@@ -86,8 +92,9 @@ export default function SolutionCreatePage() {
       navigate(`/solutions/${result.solution.id}`, {
         replace: true,
         state: { savedMessage: result.reusedProblem
-          ? '이전에 등록한 문제에 새 풀이를 추가했어요.'
-          : '새 문제와 풀이를 저장했어요.' },
+          ? '이전에 등록한 문제에 새 풀이를 추가했어요. 기존 문제 내용은 유지됩니다.'
+          : '새 문제와 풀이를 저장했어요.',
+          problemContentDraft: result.reusedProblem && content.length > 0 ? content : undefined },
       });
     } catch (error) {
       console.error(error);
@@ -219,6 +226,11 @@ export default function SolutionCreatePage() {
           </div>
         </fieldset>
 
+        <fieldset disabled={isSubmitting} className={cardClass}>
+          <legend className="sr-only">문제 내용</legend>
+          <ProblemContentField value={content} onChange={setContent} disabled={isSubmitting} />
+          <p className="text-xs leading-5 text-zinc-500">기존 문제를 재사용하면 입력한 내용으로 덮어쓰지 않습니다. 저장 후 상세 화면에서 문제 내용을 추가·수정할 수 있습니다.</p>
+        </fieldset>
         <fieldset disabled={isSubmitting} className={cardClass}>
           <legend className="sr-only">풀이 정보</legend>
           <h2 className="text-base font-semibold text-zinc-900">
