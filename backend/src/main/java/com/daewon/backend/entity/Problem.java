@@ -1,6 +1,7 @@
 package com.daewon.backend.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -22,6 +23,9 @@ public class Problem {
 
     private String tags;
 
+    @Column(columnDefinition = "MEDIUMTEXT")
+    private String content;
+
     public Problem() {
     }
 
@@ -31,6 +35,14 @@ public class Problem {
         this.title = title;
         this.url = url;
         this.tags = tags;
+    }
+
+    public String getContent() {
+        return content == null ? "" : content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
     }
 
     public Long getId() {

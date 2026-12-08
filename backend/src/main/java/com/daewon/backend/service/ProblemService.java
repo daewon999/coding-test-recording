@@ -1,35 +1,51 @@
 package com.daewon.backend.service;
 
-import com.daewon.backend.dto.ProblemCreateRequest;
+import com.daewon.backend.dto.*;
 import com.daewon.backend.entity.Problem;
 import com.daewon.backend.repository.ProblemRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
 public class ProblemService {
-
     private final ProblemRepository problemRepository;
 
     public ProblemService(ProblemRepository problemRepository) {
         this.problemRepository = problemRepository;
     }
 
-    // 받은 DTO의 값을 꺼내서 entity 만들기
-    public Problem createProblem(ProblemCreateRequest request) {
-        Problem problem = new Problem(
-                request.getPlatform(),
-                request.getProblemNumber(),
-                request.getTitle(),
-                request.getUrl(),
-                request.getTags()
-        );
-        // 만들 entity 객체를 repository에 save 명령
-        return problemRepository.save(problem);
+    @Transactional
+    public ProblemResponse createProblem(ProblemCreateRequest request) {
+        String content = ProblemContent.validate(request.getContent(), false);
+        Problem problem = new Problem(request.getPlatform(), request.getProblemNumber(),
+                request.getTitle(), request.getUrl(), request.getTags());
+        problem.setContent(content);
+        return ProblemResponse.from(problemRepository.save(problem));
     }
 
-    public List<Problem> getAllProblems() {
-        return problemRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<ProblemSummaryResponse> getAllProblems() {
+        return problemRepository.findAll().stream().map(ProblemSummaryResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ProblemResponse getProblem(Long id) {
+        return ProblemResponse.from(findProblem(id));
+    }
+
+    @Transactional
+    public ProblemResponse updateContent(Long id, ProblemContentUpdateRequest request) {
+        String content = ProblemContent.validate(request.content(), true);
+        Problem problem = findProblem(id);
+        problem.setContent(content);
+        return ProblemResponse.from(problem);
+    }
+
+    private Problem findProblem(Long id) {
+        return problemRepository.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "문제를 찾을 수 없습니다."));
     }
 }

@@ -32,6 +32,7 @@ public class RecordSolutionService {
         optional(p.getProblemNumber());
         optional(p.getUrl());
         optional(p.getTags());
+        String content = ProblemContent.validate(p.getContent(), false);
         required(s.getLanguage(), "언어");
         if (s.getCode() == null || s.getCode().isBlank()
                 || s.getCorrect() == null || s.getSolvedDate() == null) {
@@ -65,10 +66,12 @@ public class RecordSolutionService {
             problem = candidates.stream().filter(candidate -> candidate.getId().equals(request.selectedProblemId()))
                     .findFirst().orElseThrow(() -> badRequest("후보가 변경됐습니다. 문제 정보를 다시 확인해주세요."));
         } else if (!candidates.isEmpty() && (!request.createNew() || !urlMatches.isEmpty())) {
-            return new RecordSolutionResult(null, false, candidates, urlMatches.isEmpty());
+            return new RecordSolutionResult(null, false, candidates.stream().map(ProblemSummaryResponse::from).toList(), urlMatches.isEmpty());
         } else {
-            problem = problems.save(new Problem(p.getPlatform().trim(), trim(p.getProblemNumber()),
-                    p.getTitle().trim(), url, trim(p.getTags())));
+            problem = new Problem(p.getPlatform().trim(), trim(p.getProblemNumber()),
+                    p.getTitle().trim(), url, trim(p.getTags()));
+            problem.setContent(content);
+            problem = problems.save(problem);
             reused = false;
         }
         Solution saved = solutions.saveAndFlush(new Solution(problem, s.getLanguage().trim(), s.getCode(),

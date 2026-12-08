@@ -7,6 +7,9 @@ public class ProblemCreateRequest {
     private String title;
     private String url;
     private String tags;
+    private String content;
+
+    public String getContent() { return content; }
 
     public String getPlatform() {
         return platform;
