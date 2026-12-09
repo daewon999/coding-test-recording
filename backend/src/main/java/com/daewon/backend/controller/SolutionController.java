@@ -6,7 +6,12 @@ import com.daewon.backend.dto.RecordSolutionResult;
 import com.daewon.backend.service.RecordSolutionService;
 import com.daewon.backend.dto.SolutionResponse;
 import com.daewon.backend.service.SolutionService;
+import com.daewon.backend.service.SolutionFeedbackService;
+import com.daewon.backend.dto.SolutionFeedbackResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 import com.daewon.backend.dto.SolutionUpdateRequest;
 import com.daewon.backend.dto.SolutionPageResponse;
@@ -22,9 +27,24 @@ public class SolutionController {
     private final SolutionService solutionService;
     private final RecordSolutionService recordSolutionService;
 
-    public SolutionController(SolutionService solutionService, RecordSolutionService recordSolutionService) {
+    private final SolutionFeedbackService solutionFeedbackService;
+
+    public SolutionController(SolutionService solutionService, RecordSolutionService recordSolutionService,
+                              SolutionFeedbackService solutionFeedbackService) {
         this.solutionService = solutionService;
         this.recordSolutionService = recordSolutionService;
+        this.solutionFeedbackService = solutionFeedbackService;
+    }
+
+    @PostMapping("/{solutionId}/feedback")
+    public ResponseEntity<?> createFeedback(@PathVariable Long solutionId) {
+        try {
+            return ResponseEntity.ok(solutionFeedbackService.generate(solutionId));
+        } catch (ResponseStatusException exception) {
+            return ResponseEntity.status(exception.getStatusCode())
+                    .body(ProblemDetail.forStatusAndDetail(
+                            exception.getStatusCode(), exception.getReason()));
+        }
     }
 
     @PostMapping("/record")
