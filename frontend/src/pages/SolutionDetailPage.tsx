@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { deleteSolution, deleteSolutionsByProblemId, getSolutionById, getSolutionsByProblemId, } from '../api/solutionAPI';
 import type { Solution } from '../types/solution';
 import ProblemContentSection from '../components/solution/ProblemContentSection';
+import SolutionFeedbackSection from '../components/solution/SolutionFeedbackSection';
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 
 function SolutionDetailPage() {
@@ -369,6 +370,7 @@ function SolutionDetailPage() {
                 </p>
               </div>
             </div>
+            <SolutionFeedbackSection key={solutionId + ":" + item.id} solutionId={item.id} />
           </details>
         ))}
       </section>
