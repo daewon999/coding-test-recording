@@ -1,30 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { LoaderCircle, Sparkles } from 'lucide-react';
-import { sampleSolutionFeedback } from '../../mocks/solutionFeedback';
+import { requestSolutionFeedback } from '../../api/feedbackAPI';
+import type { SolutionFeedback } from '../../types/feedback';
 
 type Props = { solutionId: number };
 
 export default function SolutionFeedbackSection({ solutionId }: Props) {
   const [loading, setLoading] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [feedback, setFeedback] = useState<SolutionFeedback | null>(null);
+  const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(true);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const request = useRef<AbortController | null>(null);
   const resultId = `feedback-result-${solutionId}`;
   const titleId = `feedback-title-${solutionId}`;
 
-  useEffect(() => () => {
-    if (timer.current !== null) clearTimeout(timer.current);
-  }, []);
+  useEffect(() => () => { request.current?.abort(); }, []);
 
-  function showExample() {
-    if (timer.current !== null) return;
+  async function analyze() {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
     setLoading(true);
+    setError("");
     setExpanded(true);
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      setReady(true);
-      setLoading(false);
-    }, 800);
+    try {
+      const result = await requestSolutionFeedback(solutionId, controller.signal);
+      if (!controller.signal.aborted) setFeedback(result);
+    } catch (reason) {
+      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "피드백 요청에 실패했습니다.");
+    } finally {
+      if (request.current === controller) request.current = null;
+      if (!controller.signal.aborted) setLoading(false);
+    }
   }
 
   return (
@@ -32,56 +39,57 @@ export default function SolutionFeedbackSection({ solutionId }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h3 id={titleId} className="font-semibold text-zinc-900">AI 풀이 도움</h3>
-          <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">모의 체험</span>
+          <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">Gemini</span>
         </div>
         <button
           type="button"
-          onClick={showExample}
+          onClick={analyze}
           disabled={loading}
           className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
             : <Sparkles size={16} aria-hidden="true" />}
-          {loading ? '예시 준비 중…' : ready ? '예시 다시 보기' : 'AI 도움 받기'}
+          {loading ? '분석 중…' : error ? '다시 시도' : feedback ? '다시 분석' : 'AI 도움 받기'}
         </button>
       </div>
       <p className="mt-3 text-sm leading-6 text-zinc-600">
-        실제 AI 호출 없이 결과 화면을 체험합니다. 코드와 본문은 외부로 전송하지 않으며 비용이 발생하지 않습니다.
+        버튼을 누르면 저장된 문제 본문·코드·언어를 Gemini에 보내 분석합니다. 무료 등급에서는 입력과 응답이 서비스 개선에 사용될 수 있습니다.
       </p>
       <p role="status" className="mt-2 text-sm text-zinc-500">
-        {loading ? '모의 분석 화면을 준비하고 있습니다…'
-          : ready ? '예시 응답을 표시했습니다. 현재 풀이를 분석한 결과가 아닙니다.'
-            : '버튼을 누르면 배열 최댓값 찾기 풀이의 고정 예시를 볼 수 있습니다.'}
+        {loading ? 'Gemini가 풀이를 분석하고 있습니다…'
+          : feedback ? 'AI 피드백은 참고용이며 실제 실행·채점 결과가 아닙니다.'
+            : '본문이 없으면 코드만 검토합니다. 다시 분석할 때마다 새로운 요청이 발생합니다.'}
       </p>
-      {ready && !loading && (
+      {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}{feedback ? " 이전 분석 결과를 유지합니다." : ""}</p>}
+      {feedback && (
         <div className="mt-4">
           <button type="button" aria-expanded={expanded} aria-controls={resultId}
             onClick={() => setExpanded(!expanded)} className="text-sm text-blue-600 underline">
-            {expanded ? '예시 결과 접기' : '예시 결과 펼치기'}
+            {expanded ? '결과 접기' : '결과 펼치기'}
           </button>
           <div id={resultId} hidden={!expanded} className="mt-4 space-y-5 rounded-xl border border-blue-100 bg-blue-50/40 p-4 sm:p-5">
-            <p className="text-sm font-semibold text-blue-900">예시 문제: 배열에서 최댓값 찾기</p>
+            <p className="text-sm font-semibold text-blue-900">저장된 풀이 분석 결과</p>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">접근 방식</h4>
-              <p className="mt-2 text-sm leading-7 text-zinc-700">{sampleSolutionFeedback.approach}</p>
+              <p className="mt-2 text-sm leading-7 text-zinc-700">{feedback.approach}</p>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">복잡도</h4>
               <dl className="mt-2 grid grid-cols-2 gap-3">
-                <div><dt className="text-xs text-zinc-500">시간</dt><dd className="mt-1 font-mono text-sm">{sampleSolutionFeedback.complexity.time}</dd></div>
-                <div><dt className="text-xs text-zinc-500">추가 공간</dt><dd className="mt-1 font-mono text-sm">{sampleSolutionFeedback.complexity.space}</dd></div>
+                <div><dt className="text-xs text-zinc-500">시간</dt><dd className="mt-1 font-mono text-sm">{feedback.complexity.time}</dd></div>
+                <div><dt className="text-xs text-zinc-500">추가 공간</dt><dd className="mt-1 font-mono text-sm">{feedback.complexity.space}</dd></div>
               </dl>
-              <p className="mt-2 text-sm leading-7 text-zinc-700">{sampleSolutionFeedback.complexity.reasoning}</p>
+              <p className="mt-2 text-sm leading-7 text-zinc-700">{feedback.complexity.reasoning}</p>
             </div>
             {[
-              { title: '개선점', items: sampleSolutionFeedback.improvements },
-              { title: '확인할 경계 사례', items: sampleSolutionFeedback.edgeCases },
-              { title: '판단 한계', items: sampleSolutionFeedback.limitations },
+              { title: '개선점', items: feedback.improvements },
+              { title: '확인할 경계 사례', items: feedback.edgeCases },
+              { title: '판단 한계', items: feedback.limitations },
             ].map(group => (
               <div key={group.title}>
                 <h4 className="text-sm font-semibold text-zinc-900">{group.title}</h4>
                 <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-7 text-zinc-700">
-                  {group.items.map(item => <li key={item}>{item}</li>)}
+                  {group.items.length ? group.items.map((item, index) => <li key={index}>{item}</li>) : <li>제안된 항목이 없습니다.</li>}
                 </ul>
               </div>
             ))}

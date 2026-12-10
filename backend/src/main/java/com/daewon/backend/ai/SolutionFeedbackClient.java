@@ -5,18 +5,9 @@ import com.daewon.backend.dto.SolutionFeedbackResponse;
 import java.net.SocketTimeoutException;
 import java.net.http.HttpTimeoutException;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.openai.OpenAiChatModel;
-import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.retry.RetryPolicy;
-import org.springframework.core.retry.RetryTemplate;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.DefaultResponseErrorHandler;
-import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -38,32 +29,8 @@ public class SolutionFeedbackClient {
     private final ChatClient chatClient;
 
     @Autowired
-    public SolutionFeedbackClient(
-            @Value("${app.ai.enabled:${AI_FEEDBACK_ENABLED:false}}") boolean enabled,
-            @Value("${app.ai.api-key:${OPENAI_API_KEY:}}") String apiKey,
-            @Value("${app.ai.model:${OPENAI_MODEL:}}") String model) {
-        if (!enabled || apiKey.isBlank() || model.isBlank()) {
-            this.chatClient = null;
-            return;
-        }
-        var requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(5000);
-        requestFactory.setReadTimeout(60000);
-        var api = OpenAiApi.builder()
-                .apiKey(apiKey)
-                .restClientBuilder(RestClient.builder().requestFactory(requestFactory))
-                .responseErrorHandler(new DefaultResponseErrorHandler())
-                .build();
-        var chatModel = OpenAiChatModel.builder()
-                .openAiApi(api)
-                .defaultOptions(OpenAiChatOptions.builder()
-                        .model(model)
-                        .maxCompletionTokens(2500)
-                        .store(false)
-                        .build())
-                .retryTemplate(new RetryTemplate(RetryPolicy.withMaxRetries(0)))
-                .build();
-        this.chatClient = ChatClient.builder(chatModel).build();
+    public SolutionFeedbackClient(FeedbackAiConfiguration configuration) {
+        this.chatClient = configuration.createClient();
     }
 
     SolutionFeedbackClient(ChatClient chatClient) {
