@@ -1,7 +1,7 @@
 package com.daewon.backend.service;
 
 import com.daewon.backend.ai.SolutionFeedbackClient;
-import com.daewon.backend.dto.SolutionFeedbackResponse;
+import com.daewon.backend.dto.SolutionFeedbackResult;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,7 +15,7 @@ public class SolutionFeedbackService {
         this.feedbackClient = feedbackClient;
     }
 
-    public SolutionFeedbackResponse generate(Long solutionId) {
+    public SolutionFeedbackResult generate(Long solutionId) {
         // 조회 트랜잭션을 종료한 다음 외부 API를 호출한다.
         return feedbackClient.generate(inputReader.read(solutionId));
     }

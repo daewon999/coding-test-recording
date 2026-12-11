@@ -23,9 +23,19 @@ $env:GEMINI_API_KEY = [Environment]::GetEnvironmentVariable('GEMINI_API_KEY', 'U
 - SolutionFeedbackService: 조회 트랜잭션 종료 후 분석 호출.
 - SolutionFeedbackClient: 프롬프트, DTO 변환, 응답 검증, 오류 처리.
 - 응답: approach, complexity(time/space/reasoning), improvements, edgeCases, limitations.
+- 측정값: metrics(inputTokens, outputTokens, totalTokens, durationMs, model). 기존 분석 필드와 함께 반환한다.
 - 프론트 feedbackAPI.ts: 요청과 오류 안내, SolutionFeedbackSection.tsx: 결과 표시와 로딩 상태.
 
-## 제한
+## 사용량과 응답 시간
+
+- 모델이 생성하는 분석 DTO와 서버 측 측정 DTO를 분리했다. 한 번의 responseEntity 호출로 분석 결과와 응답 메타데이터를 함께 받으며 측정을 위한 추가 AI 호출은 없다.
+- inputTokens/outputTokens/totalTokens는 Spring AI 응답 사용량에서 읽는다. 합계는 라이브러리/공급자가 반환한 값을 유지하며 화면에서 입력과 출력의 합으로 다시 계산하지 않는다.
+- 사용량이 누락된 EmptyUsage 또는 음수 값은 null로 반환하고 화면에서 '정보 없음'으로 표시한다. 명시적으로 반환된 0은 0으로 표시한다. 모델명이 없으면 null이다.
+- durationMs는 System.nanoTime으로 AI 호출 시작부터 응답 변환·검증까지 측정한 밀리초다. DB 조회, 브라우저와 서버 사이 전송, 화면 렌더링은 포함하지 않는다.
+- 성공 시 사용량·시간·모델, 실패 시 시간·HTTP 상태를 서버 로그에 남긴다. 입력 검증 또는 미설정으로 호출 전에 거부된 요청은 측정 대상이 아니다. 실패 로그에는 공급자 오류 원문과 코드·본문·API 키를 기록하지 않는다.
+- 재분석 성공 시 해당 결과와 측정값이 함께 갱신된다. 실패 시 이전 결과와 그 결과의 측정값을 유지한다. DB 저장이나 누적 통계, 요금 계산은 추가하지 않았다.
+
+## 입력 및 호출 제한
 본문/코드 각각 20,000 UTF-16 단위, 언어 1~100. max_tokens=2500, reasoning_effort=minimal. 문자 수는 토큰 수와 다르다. 연결 5초/읽기 60초 제한이며 전체 요청 절대 마감 시간이 아니다.
 
 자동 재시도·모델 자동 전환·결과 DB 저장은 하지 않는다. 프론트는 요청 중 중복 클릭을 막고, 재분석 실패 시 이전 결과를 유지한다. 페이지 종료 시 브라우저 요청을 취소하지만 공급자의 처리가 취소된다고 보장하지 않는다. 결과는 현재 화면에서만 유지되므로 새로고침하면 초기화된다.

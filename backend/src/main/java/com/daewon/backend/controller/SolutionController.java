@@ -7,7 +7,6 @@ import com.daewon.backend.service.RecordSolutionService;
 import com.daewon.backend.dto.SolutionResponse;
 import com.daewon.backend.service.SolutionService;
 import com.daewon.backend.service.SolutionFeedbackService;
-import com.daewon.backend.dto.SolutionFeedbackResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.ProblemDetail;

@@ -5,6 +5,10 @@ import type { SolutionFeedback } from '../../types/feedback';
 
 type Props = { solutionId: number };
 
+function formatTokens(value: number | null | undefined) {
+  return value == null ? '정보 없음' : `${value.toLocaleString('ko-KR')} 토큰`;
+}
+
 export default function SolutionFeedbackSection({ solutionId }: Props) {
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<SolutionFeedback | null>(null);
@@ -69,6 +73,17 @@ export default function SolutionFeedbackSection({ solutionId }: Props) {
           </button>
           <div id={resultId} hidden={!expanded} className="mt-4 space-y-5 rounded-xl border border-blue-100 bg-blue-50/40 p-4 sm:p-5">
             <p className="text-sm font-semibold text-blue-900">저장된 풀이 분석 결과</p>
+            <div className="rounded-lg border border-blue-100 bg-white p-4">
+              <h4 className="text-sm font-semibold text-zinc-900">이번 분석 사용량</h4>
+              <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div><dt className="text-xs text-zinc-500">응답 시간</dt><dd className="mt-1 text-sm font-medium">{feedback.metrics ? `${(feedback.metrics.durationMs / 1000).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}초` : '정보 없음'}</dd></div>
+                <div><dt className="text-xs text-zinc-500">입력</dt><dd className="mt-1 text-sm font-medium">{formatTokens(feedback.metrics?.inputTokens)}</dd></div>
+                <div><dt className="text-xs text-zinc-500">출력</dt><dd className="mt-1 text-sm font-medium">{formatTokens(feedback.metrics?.outputTokens)}</dd></div>
+                <div><dt className="text-xs text-zinc-500">합계</dt><dd className="mt-1 text-sm font-medium">{formatTokens(feedback.metrics?.totalTokens)}</dd></div>
+              </dl>
+              {feedback.metrics?.model && <p className="mt-3 break-all text-xs text-zinc-500">모델: {feedback.metrics.model}</p>}
+              <p className="mt-3 text-xs leading-5 text-zinc-500">서버의 AI 요청 시작부터 응답 변환까지 측정한 시간입니다. 토큰은 공급자가 반환한 사용량이며, 제공되지 않은 값은 정보 없음으로 표시합니다.</p>
+            </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">접근 방식</h4>
               <p className="mt-2 text-sm leading-7 text-zinc-700">{feedback.approach}</p>

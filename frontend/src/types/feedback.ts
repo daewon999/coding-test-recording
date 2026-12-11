@@ -4,4 +4,11 @@ export interface SolutionFeedback {
   improvements: string[];
   edgeCases: string[];
   limitations: string[];
+  metrics?: {
+    inputTokens: number | null;
+    outputTokens: number | null;
+    totalTokens: number | null;
+    durationMs: number;
+    model: string | null;
+  };
 }
