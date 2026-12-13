@@ -39,3 +39,8 @@ Thumbs.db
 
 # Logs
 *.log
+# Local environment variants
+.env.*
+!.env.example
+**/src/main/resources/application-local.properties
+.tmp-*/

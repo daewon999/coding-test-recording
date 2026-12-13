@@ -4,7 +4,7 @@
 사용자 환경변수 GEMINI_API_KEY에 키를 저장한 후 새 터미널에서 실행한다.
 
 ```powershell
-cd 'C:\Users\김대원\Desktop\coding_test_recording\backend'
+cd backend
 $env:GEMINI_API_KEY = [Environment]::GetEnvironmentVariable('GEMINI_API_KEY', 'User')
 .\gradlew.bat bootRun
 ```
