@@ -4,6 +4,7 @@ HELP.md
 .gradle/
 build/
 node_modules/
+.npm-cache/
 out/
 !gradle/wrapper/gradle-wrapper.jar
 
