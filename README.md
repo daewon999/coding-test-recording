@@ -16,7 +16,7 @@
 | --- | --- |
 | 프런트엔드 | React 19, TypeScript, Vite, Tailwind CSS, Monaco Editor |
 | 백엔드 | Java 17, Spring Boot 4, Spring Data JPA |
-| 데이터베이스 | MySQL · 테스트용 H2 |
+| 데이터베이스 | PostgreSQL · 테스트용 H2 |
 | AI | Spring AI, Gemini OpenAI 호환 API |
 
 ## 프로젝트 구조
@@ -32,16 +32,19 @@ coding-test-recording/
 
 ## 로컬 실행
 
-Java 17, Node.js 22.12 이상과 npm, MySQL을 준비합니다. 아래 명령은 저장소 최상위에서 시작하는 PowerShell 기준입니다. macOS/Linux에서는 Gradle 명령을 ./gradlew로 바꿉니다.
+Java 17, Node.js 22.12 이상과 npm, PostgreSQL을 준비합니다. 아래 명령은 저장소 최상위에서 시작하는 PowerShell 기준입니다. macOS/Linux에서는 Gradle 명령을 ./gradlew로 바꿉니다.
 
 ### 1. 백엔드
 
-MySQL에 개발용 데이터베이스를 만든 뒤 예제 설정을 복사하고 접속 정보를 입력합니다. 기존 application.properties가 있다면 복사하지 말고 기존 설정을 사용합니다.
+PostgreSQL에 개발용 데이터베이스를 만든 뒤 예제 설정을 복사하고 접속 정보를 입력합니다. 기존 application.properties는 보존하고 아래 환경변수로 PostgreSQL 프로필을 활성화합니다.
 
 ```powershell
 cd backend
 Copy-Item src/main/resources/application.properties.example src/main/resources/application.properties
-# 복사한 파일의 DB 주소, 사용자 이름, 비밀번호를 수정합니다.
+$env:SPRING_PROFILES_ACTIVE='postgres'
+$env:DB_URL='jdbc:postgresql://localhost:5432/coding_test_recording'
+$env:DB_USERNAME='YOUR_DB_USERNAME'
+$env:DB_PASSWORD='YOUR_DB_PASSWORD'
 .\gradlew.bat bootRun
 ```
 
@@ -85,3 +88,5 @@ npm run build
 - [시험 일정 API](docs/exams-api.md)
 - [AI 피드백 API](docs/ai-feedback-api.md)
 - [설계·개발 기록](docs/portfolio/README.md)
+
+PostgreSQL 및 무료 DB 연결: [설정 안내](docs/postgresql-setup.md)

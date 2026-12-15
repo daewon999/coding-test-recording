@@ -23,7 +23,7 @@ public class Problem {
 
     private String tags;
 
-    @Column(columnDefinition = "MEDIUMTEXT")
+    @Column(columnDefinition = "TEXT")
     private String content;
 
     public Problem() {
