@@ -1,0 +1,41 @@
+# 백엔드 Docker 실행
+
+## 설계
+
+backend/Dockerfile은 두 단계로 구성한다. Java 17 JDK와 저장소의 Gradle Wrapper로 bootJar를 빌드하고, 최종 Java 17 JRE 이미지에는 JAR만 복사한다. 최종 프로세스는 root가 아닌 app(uid 10001)으로 실행한다. 테스트는 CI가 담당하고 Docker 빌드는 실행 JAR을 만든다.
+
+.dockerignore는 빌드 입력을 허용 목록으로 관리한다. 로컬 application.properties, .env, 기존 build 결과 및 테스트 코드는 제외한다. 현재 리소스는 application-postgres.properties만 포함하므로 필요한 리소스 추가 시 허용 목록도 갱신한다.
+
+SPRING_PROFILES_ACTIVE=postgres를 기본값으로 사용한다. DB 비밀번호는 실행 시 환경변수로 전달한다. JAVA_TOOL_OPTIONS의 MaxRAMPercentage=65.0은 힙 상한 비율이며 JVM 전체 메모리 상한을 의미하지 않는다. PORT는 PostgreSQL 프로필의 server.port에서 읽고, EXPOSE 8080은 기본 포트 안내다.
+
+## 빌드와 Neon 연결 실행
+
+Docker Desktop을 실행하고 저장소 루트에서:
+
+```powershell
+docker build -t ctr-backend:local ./backend
+```
+
+Neon 접속 정보가 이미 설정된 PowerShell에서 실행한다. 이 문서와 Dockerfile에는 실제 비밀번호를 저장하지 않는다. 아래는 호스트 8081을 사용하므로 기존 8080 백엔드와 함께 실행할 수 있다.
+
+```powershell
+docker run --rm --name ctr-backend -p 127.0.0.1:8081:8080 --memory 512m -e DB_URL -e DB_USERNAME -e DB_PASSWORD -e AI_FEEDBACK_ENABLED=false ctr-backend:local
+```
+
+DB_URL은 jdbc:postgresql://실제호스트/DB이름?sslmode=require 형식이다. 환경변수는 해당 PowerShell 프로세스에 있어야 하며 다른 터미널에 자동 공유되지 않는다. API 주소는 http://localhost:8081/api/problems 이다. 프론트 연결은 별도로 프록시/API 주소를 맞춰야 한다.
+
+## 검증 결과 (2026-12-16)
+
+- Docker Desktop Linux 엔진에서 이미지 ctr-backend:local 빌드 성공.
+- Neon과 분리한 임시 PostgreSQL 17.12 컨테이너로 검증했다.
+- 문제와 풀이 생성, 한글·줄바꿈·코드·정답 여부 조회 일치 확인.
+- 풀이 수정 후 백엔드 컨테이너를 재시작하고 값 유지 확인.
+- 풀이 삭제 후 목록에서 제거 확인.
+- PORT=10000, 컨테이너 메모리 제한 512MB에서 위 동작 확인. 부하 테스트 결과는 아니다.
+- 컨테이너 프로세스 uid=10001(app) 확인.
+- 검증 컨테이너와 임시 DB 볼륨·네트워크는 작업 후 제거한다. 빌드 이미지는 남긴다.
+- 실행 터미널에 Neon 접속 환경변수가 없어 이 이미지의 실제 Neon 연결은 아직 확인하지 않았다.
+
+## 다음 단계
+
+Neon 환경변수가 있는 터미널에서 위 docker run 명령으로 연결을 확인한 후 Render 첫 수동 배포를 진행한다. Render에서는 Root Directory를 backend로 지정하고 Dockerfile을 사용한다. DB 환경변수는 서비스 설정에 입력한다. 첫 수동 검증 후 CI 통과 시 자동 배포를 연결한다.
