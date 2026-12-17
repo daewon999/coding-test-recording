@@ -36,6 +36,15 @@ DB_URL은 jdbc:postgresql://실제호스트/DB이름?sslmode=require 형식이�
 - 검증 컨테이너와 임시 DB 볼륨·네트워크는 작업 후 제거한다. 빌드 이미지는 남긴다.
 - 실행 터미널에 Neon 접속 환경변수가 없어 이 이미지의 실제 Neon 연결은 아직 확인하지 않았다.
 
+## Neon 연결 검증 결과 (2026-12-17)
+
+- 커밋 192a354의 GitHub Actions CI 성공 확인.
+- 사용자 환경변수의 DB 접속 정보를 전달한 ctr-backend 컨테이너에서 실제 Neon DB 연결 확인.
+- /api/solutions/record로 테스트 문제와 풀이 생성 성공(문제 ID 1, 풀이 ID 1).
+- 풀이 상세·문제 상세·문제별 풀이 목록 조회 성공. 코드, 한글, 줄바꿈, 날짜, 정답 여부가 요청 값과 일치함을 확인.
+- docker restart ctr-backend 실행 후 문제·풀이를 다시 조회하고, 재시작 전후 응답의 모든 필드가 동일함을 확인.
+- 테스트 데이터([연결 테스트] 두 수 더하기)는 확인용으로 남겨뒀다. 실제 접속 정보는 이 문서에 저장하지 않는다.
+
 ## 다음 단계
 
-Neon 환경변수가 있는 터미널에서 위 docker run 명령으로 연결을 확인한 후 Render 첫 수동 배포를 진행한다. Render에서는 Root Directory를 backend로 지정하고 Dockerfile을 사용한다. DB 환경변수는 서비스 설정에 입력한다. 첫 수동 검증 후 CI 통과 시 자동 배포를 연결한다.
+Neon 연결과 재시작 후 데이터 유지 검증을 완료했으므로 Render 첫 수동 배포를 진행한다. Render에서는 Root Directory를 backend로 지정하고 Dockerfile을 사용한다. DB 환경변수는 서비스 설정에 입력한다. 첫 수동 검증 후 CI 통과 시 자동 배포를 연결한다.
