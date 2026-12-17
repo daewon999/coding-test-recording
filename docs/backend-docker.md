@@ -45,6 +45,19 @@ DB_URL은 jdbc:postgresql://실제호스트/DB이름?sslmode=require 형식이�
 - docker restart ctr-backend 실행 후 문제·풀이를 다시 조회하고, 재시작 전후 응답의 모든 필드가 동일함을 확인.
 - 테스트 데이터([연결 테스트] 두 수 더하기)는 확인용으로 남겨뒀다. 실제 접속 정보는 이 문서에 저장하지 않는다.
 
+## Render 첫 배포 결과 (2026-12-17)
+
+- GitHub main 브랜치의 커밋 801bd4c로 첫 배포를 완료했다. Render가 저장소의 코드와 Dockerfile로 이미지를 빌드하고 백엔드를 실행한다.
+- 서비스: coding-test-recording / 런타임: Docker / Root Directory: backend / 리전: Singapore / 플랜: Free(512MB).
+- DB_URL, DB_USERNAME, DB_PASSWORD는 Render 환경변수로 등록했다. 실제 값은 문서에 저장하지 않는다. AI_FEEDBACK_ENABLED=false로 AI 기능은 비활성화했다.
+- Auto-Deploy는 Off로 설정했다. 현재 GitHub CI와 Render 자동 배포는 연결하지 않았다.
+- 배포 로그에서 Tomcat 포트 10000, Started BackendApplication, Your service is live를 확인했다. 해당 실행의 애플리케이션 시작 시간은 107.803초였다.
+- 공개 주소: https://coding-test-recording.onrender.com
+- 공개 API GET /api/problems에서 테스트 문제 ID 1([연결 테스트] 두 수 더하기) 조회 성공.
+- 공개 API GET /api/solutions/1에서 풀이 ID 1, 문제 ID 1, Java, 정답 여부 true, 풀이 날짜 2026-12-17 조회 성공.
+- 이번 공개 API 검증 범위는 조회다. Render를 통한 저장·수정·삭제 및 프론트 연동은 아직 검증하지 않았다.
+- 무료 인스턴스는 비활성 상태에서 내려갈 수 있으므로 이후 첫 요청에 지연이 발생할 수 있다.
+
 ## 다음 단계
 
-Neon 연결과 재시작 후 데이터 유지 검증을 완료했으므로 Render 첫 수동 배포를 진행한다. Render에서는 Root Directory를 backend로 지정하고 Dockerfile을 사용한다. DB 환경변수는 서비스 설정에 입력한다. 첫 수동 검증 후 CI 통과 시 자동 배포를 연결한다.
+프론트 배포와 공개 백엔드 API 연결을 진행하고, Render를 통한 저장·조회 흐름을 검증한다. 이후 CI 성공을 조건으로 자동 배포를 연결한다. dev/main 개발 흐름과 개발용·운영용 DB 분리도 설정한다. 현재 로컬과 Render가 같은 Neon DB를 사용하므로 로컬의 데이터 변경도 동일한 DB에 반영된다.
