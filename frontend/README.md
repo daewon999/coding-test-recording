@@ -24,6 +24,22 @@ npm run dev
 
 개발용 API 프록시는 배포 파일에 포함되지 않습니다. 배포 시에는 /api 요청을 백엔드로 연결하는 설정이 필요합니다.
 
+## Vercel 배포
+
+GitHub 저장소를 Vercel 프로젝트로 연결하고 다음 값을 설정합니다.
+
+| 항목 | 값 |
+| --- | --- |
+| Framework Preset | Vite |
+| Root Directory | frontend |
+| Build Command | npm run build |
+| Output Directory | dist |
+| Install Command | npm ci |
+
+vercel.json은 /api 요청을 https://coding-test-recording.onrender.com/api 로 전달합니다. 나머지 화면 경로는 index.html로 연결하여 상세 페이지 직접 접속과 새로고침을 지원합니다. DB 접속 정보는 Render에서만 관리하며 프론트 환경변수에 넣지 않습니다.
+
+배포 후 목록 조회, 저장·수정·삭제, 상세 페이지 새로고침을 확인합니다. Render 백엔드가 쉬는 상태이면 첫 API 응답이 지연될 수 있습니다. 현재 설정 파일만 준비한 상태이며 실제 배포 검증은 별도입니다.
+
 ## 소스 구조
 
 - src/pages/: 페이지와 라우트별 화면
