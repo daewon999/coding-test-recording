@@ -10,6 +10,14 @@
 | [시험 일정](exams-api.md) | 시험 일정, D-day, 알림 |
 | [AI 피드백](ai-feedback-api.md) | Gemini 설정, 요청 흐름, 사용량과 제한 |
 
+## 실행과 배포
+
+| 문서 | 내용 |
+| --- | --- |
+| [PostgreSQL 설정](postgresql-setup.md) | DB 환경변수, Neon 연결, PostgreSQL 테스트 |
+| [백엔드 Docker 실행](backend-docker.md) | 이미지 빌드, 컨테이너 실행, Neon 연결 및 Render 배포 검증 기록 |
+| [프런트엔드 실행](../frontend/README.md) | 개발·빌드 명령과 배포 시 API 연결 설정 |
+
 ## 설계와 개발 과정
 
 - [포트폴리오 기록 안내](portfolio/README.md)
