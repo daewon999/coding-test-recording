@@ -5,6 +5,7 @@ import { deleteSolution, deleteSolutionsByProblemId, getSolutionById, getSolutio
 import type { Solution } from '../types/solution';
 import ProblemContentSection from '../components/solution/ProblemContentSection';
 import SolutionFeedbackSection from '../components/solution/SolutionFeedbackSection';
+import CopyCodeButton from '../components/solution/CopyCodeButton';
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 
 function SolutionDetailPage() {
@@ -358,7 +359,10 @@ function SolutionDetailPage() {
             </div>
 
             <div className="border-t border-zinc-200">
-              <h3 className="px-6 pt-4 font-semibold">풀이 코드</h3>
+              <div className="flex items-start justify-between gap-3 px-6 pt-4">
+                <h3 className="pt-2 font-semibold">풀이 코드</h3>
+                <CopyCodeButton key={solutionId + ':' + item.id + ':' + item.updatedAt} code={item.code} />
+              </div>
               <pre className="mt-3 max-h-[600px] overflow-auto bg-zinc-50 p-6 text-sm leading-7 text-zinc-800">
                 <code>{item.code}</code>
               </pre>
