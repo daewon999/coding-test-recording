@@ -45,3 +45,6 @@ Thumbs.db
 !.env.example
 **/src/main/resources/application-local.properties
 .tmp-*/
+
+# Personal notes and improvement checklist
+.local-notes/

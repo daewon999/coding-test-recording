@@ -1,14 +1,14 @@
 # CTR · Coding Test Recording
 
-코딩 테스트 문제와 풀이를 기록하고, 문제집과 시험 일정으로 학습을 관리하는 웹 서비스입니다.
+풀었던 코딩 테스트 문제와 코드를 모아두고 다시 찾아볼 수 있는 웹 서비스입니다. 같은 문제를 여러 번 풀면 풀이 이력을 함께 볼 수 있고, 다시 풀 문제는 문제집에 묶어 관리할 수 있습니다.
 
 ## 주요 기능
 
 - **문제와 풀이 기록**: 문제 정보·본문과 풀이 코드·메모·정답 여부를 저장하고, 같은 문제의 풀이 이력을 조회합니다.
-- **학습 활동**: 활동 달력과 정답·오답 필터로 풀이 기록을 돌아봅니다.
+- **학습 활동**: 달력에서 풀이 날짜를 확인하고, 정답·오답을 골라 봅니다.
 - **문제집**: 문제를 묶어 나만의 문제집을 관리합니다.
 - **시험 일정**: 시험 일정과 D-day를 확인하고, 사이트가 열려 있을 때 알림을 받습니다.
-- **AI 풀이 피드백**: Gemini로 접근 방식·복잡도·개선점·경계 사례를 검토하고 토큰 사용량과 응답 시간을 확인합니다. AI 피드백은 코드 실행이나 정답 판정을 대신하지 않습니다.
+- **AI 풀이 피드백**: 저장한 코드에 대해 Gemini의 리뷰를 받고 토큰 사용량과 응답 시간을 확인합니다. 코드를 실행하거나 정답을 채점하는 기능은 아닙니다.
 
 ## 기술 스택
 
@@ -36,11 +36,13 @@ Java 17, Node.js 22.12 이상과 npm, PostgreSQL을 준비합니다. 아래 명�
 
 ### 1. 백엔드
 
-PostgreSQL에 개발용 데이터베이스를 만든 뒤 예제 설정을 복사하고 접속 정보를 입력합니다. 기존 application.properties는 보존하고 아래 환경변수로 PostgreSQL 프로필을 활성화합니다.
+PostgreSQL에 개발용 데이터베이스를 만든 뒤 아래 환경변수를 설정합니다. `application.properties`가 없는 경우에만 예제 파일을 복사합니다.
 
 ```powershell
 cd backend
-Copy-Item src/main/resources/application.properties.example src/main/resources/application.properties
+if (!(Test-Path src/main/resources/application.properties)) {
+    Copy-Item src/main/resources/application.properties.example src/main/resources/application.properties
+}
 $env:SPRING_PROFILES_ACTIVE='postgres'
 $env:DB_URL='jdbc:postgresql://localhost:5432/coding_test_recording'
 $env:DB_USERNAME='YOUR_DB_USERNAME'
@@ -68,9 +70,9 @@ npm run dev
 
 AI 버튼을 누르면 저장된 문제 본문·풀이 코드·언어가 Gemini로 전송됩니다. 결과는 DB에 저장하지 않습니다. 상세 설정과 제한은 [AI 피드백 API](docs/ai-feedback-api.md)를 참고하세요.
 
-## 검증
+## 테스트와 빌드
 
-각 명령은 해당 폴더에서 실행합니다. 백엔드 테스트는 H2 메모리 DB를 사용합니다.
+각 명령은 해당 폴더에서 실행합니다. 로컬 백엔드 테스트는 기본으로 H2 메모리 DB를 사용하고, GitHub Actions에서는 PostgreSQL로 실행합니다.
 
 ```powershell
 # backend/
@@ -80,6 +82,10 @@ AI 버튼을 누르면 저장된 문제 본문·풀이 코드·언어가 Gemini�
 npm run lint
 npm run build
 ```
+
+## 앞으로 개선하고 싶은 점
+
+풀이가 많아져도 필요한 기록을 편하게 찾을 수 있도록 목록 조회와 검색을 개선하고 싶습니다. AI 피드백은 여러 알고리즘 예제로 품질을 살펴보고, 같은 코드의 분석 결과를 다시 활용하는 방향을 생각하고 있습니다. 저장·삭제처럼 자주 쓰는 동작의 자동 테스트도 보강할 예정입니다.
 
 ## 문서
 
