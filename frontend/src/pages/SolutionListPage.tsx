@@ -32,6 +32,7 @@ function SolutionListPage() {
 
   // API 요청 실패 시 보여줄 오류 메시지
   const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
 
   // 현재 선택한 조회 조건
   const [initialConditions] = useState(readSearchConditions);
@@ -103,7 +104,7 @@ function SolutionListPage() {
     return () => {
       ignore = true;
     };
-  }, [filter, searchQuery, page]);
+  }, [filter, searchQuery, page, reload]);
 
   const firstPage = Math.max(0, Math.min(page - 2, totalPages - 5));
   const pageNumbers = Array.from({ length: Math.min(5, totalPages) }, (_, i) => firstPage + i);
@@ -194,9 +195,20 @@ function SolutionListPage() {
             풀이 목록을 불러오는 중입니다...
           </p>
         ) : error ? (
-          <p role="alert" className="px-6 py-12 text-center text-sm text-red-700">
-            {error}
-          </p>
+          <div className="px-6 py-12 text-center text-sm text-red-700">
+            <p role="alert">{error}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setError('');
+                setLoading(true);
+                setReload(value => value + 1);
+              }}
+              className="mt-3 cursor-pointer rounded underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              다시 불러오기
+            </button>
+          </div>
         ) : solutions.length === 0 && !searchQuery.trim() ? (
           <div className="px-6 py-12 text-center">
             <p className="text-sm text-zinc-500">
