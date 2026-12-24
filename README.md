@@ -2,6 +2,14 @@
 
 풀었던 코딩 테스트 문제와 코드를 모아두고 다시 찾아볼 수 있는 웹 서비스입니다. 같은 문제를 여러 번 풀면 풀이 이력을 함께 볼 수 있고, 다시 풀 문제는 문제집에 묶어 관리할 수 있습니다.
 
+## 화면 미리보기
+
+<img src="docs/portfolio/assets/dashboard.jpg" alt="CTR 대시보드: 풀이 통계·활동·시험 일정·최근 풀이, 문서용 예시 데이터" width="360" />
+
+로컬에서 실행한 화면입니다. 문제·풀이·일정은 소개용 예시이며, 통계도 예시 데이터를 기준으로 표시됩니다.
+
+[대표 화면 더 보기](docs/portfolio/screenshots.md) · [ERD](docs/portfolio/erd.md) · [같은 문제에 풀이 쌓기](docs/portfolio/case-studies/problem-solution-recording.md) · [AI 피드백 호출과 오류 처리](docs/portfolio/case-studies/ai-feedback-boundaries.md)
+
 ## 주요 기능
 
 - **문제와 풀이 기록**: 문제 정보·본문과 풀이 코드·메모·정답 여부를 저장하고, 같은 문제의 풀이 이력을 조회합니다.

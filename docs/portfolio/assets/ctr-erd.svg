@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1060" viewBox="0 0 1440 1060" role="img" aria-labelledby="title desc">
+<title id="title">CTR 데이터 모델</title><desc id="desc">문제와 풀이, 문제집과 문제 연결, 독립 시험 일정. 2026년 12월 24일 JPA 매핑 기준.</desc>
+<rect width="1440" height="1060" fill="#f5f7fb"/>
+<style>text{font-family:'Malgun Gothic','Noto Sans KR',sans-serif} .field{font-size:16px;fill:#25334a} .note{font-size:15px;fill:#52627a} .edge{fill:none;stroke:#526c98;stroke-width:2.5}</style>
+<text x="48" y="55" font-size="30" font-weight="700" fill="#14233c">CTR · 데이터 모델</text>
+<text x="48" y="85" class="note">JPA 매핑 기준 · 2026-12-24 · 운영 DB 스키마를 직접 조회한 결과가 아닙니다.</text>
+<rect x="48" y="130" width="365" height="280" rx="12" fill="white" stroke="#d7dfeb"/>
+<rect x="48" y="130" width="365" height="66" rx="12" fill="#2456a6"/>
+<rect x="48" y="170" width="365" height="26" fill="#2456a6"/>
+<text x="68" y="158" font-size="21" font-weight="700" fill="white">problem</text>
+<text x="68" y="181" font-size="13" fill="#e4edff">공유하는 문제 정보</text>
+<text class="field" x="68" y="221">PK  id · BIGINT</text>
+<text class="field" x="68" y="249">platform · VARCHAR(255)</text>
+<text class="field" x="68" y="277">problem_number · VARCHAR(255)</text>
+<text class="field" x="68" y="305">title · VARCHAR(255)</text>
+<text class="field" x="68" y="333">url · VARCHAR(255)</text>
+<text class="field" x="68" y="361">tags · VARCHAR(255)</text>
+<text class="field" x="68" y="389">content · TEXT</text>
+<rect x="510" y="130" width="400" height="364" rx="12" fill="white" stroke="#d7dfeb"/>
+<rect x="510" y="130" width="400" height="66" rx="12" fill="#2456a6"/>
+<rect x="510" y="170" width="400" height="26" fill="#2456a6"/>
+<text x="530" y="158" font-size="21" font-weight="700" fill="white">solution</text>
+<text x="530" y="181" font-size="13" fill="#e4edff">풀이별 코드와 학습 기록</text>
+<text class="field" x="530" y="221">PK  id · BIGINT</text>
+<text class="field" x="530" y="249">FK  problem_id · BIGINT (nullable)</text>
+<text class="field" x="530" y="277">language · VARCHAR(255)</text>
+<text class="field" x="530" y="305">code · TEXT</text>
+<text class="field" x="530" y="333">memo · TEXT</text>
+<text class="field" x="530" y="361">attempt_count · INT</text>
+<text class="field" x="530" y="389">correct · BOOLEAN</text>
+<text class="field" x="530" y="417">solved_date · DATE</text>
+<text class="field" x="530" y="445">created_at · TIMESTAMP</text>
+<text class="field" x="530" y="473">updated_at · TIMESTAMP</text>
+<rect x="1008" y="130" width="384" height="252" rx="12" fill="white" stroke="#d7dfeb"/>
+<rect x="1008" y="130" width="384" height="66" rx="12" fill="#536078"/>
+<rect x="1008" y="170" width="384" height="26" fill="#536078"/>
+<text x="1028" y="158" font-size="21" font-weight="700" fill="white">exam_schedule</text>
+<text x="1028" y="181" font-size="13" fill="#e4edff">문제·풀이와 FK 연결 없는 독립 일정</text>
+<text class="field" x="1028" y="221">PK  id · BIGINT</text>
+<text class="field" x="1028" y="249">title · VARCHAR(100) · NN</text>
+<text class="field" x="1028" y="277">starts_at · TIMESTAMP · NN</text>
+<text class="field" x="1028" y="305">memo · VARCHAR(2000) · NN</text>
+<text class="field" x="1028" y="333">created_at · TIMESTAMP · NN</text>
+<text class="field" x="1028" y="361">updated_at · TIMESTAMP · NN</text>
+<rect x="48" y="610" width="365" height="224" rx="12" fill="white" stroke="#d7dfeb"/>
+<rect x="48" y="610" width="365" height="66" rx="12" fill="#2456a6"/>
+<rect x="48" y="650" width="365" height="26" fill="#2456a6"/>
+<text x="68" y="638" font-size="21" font-weight="700" fill="white">workbook</text>
+<text x="68" y="661" font-size="13" fill="#e4edff">복습할 문제를 묶는 문제집</text>
+<text class="field" x="68" y="701">PK  id · BIGINT</text>
+<text class="field" x="68" y="729">title · VARCHAR(100) · NN</text>
+<text class="field" x="68" y="757">description · VARCHAR(2000) · NN</text>
+<text class="field" x="68" y="785">created_at · TIMESTAMP · NN</text>
+<text class="field" x="68" y="813">updated_at · TIMESTAMP · NN</text>
+<rect x="510" y="610" width="400" height="168" rx="12" fill="white" stroke="#d7dfeb"/>
+<rect x="510" y="610" width="400" height="66" rx="12" fill="#14766e"/>
+<rect x="510" y="650" width="400" height="26" fill="#14766e"/>
+<text x="530" y="638" font-size="21" font-weight="700" fill="white">workbook_problem</text>
+<text x="530" y="661" font-size="13" fill="#e4edff">JPA가 매핑하는 조인 테이블</text>
+<text class="field" x="530" y="701">FK  workbook_id · BIGINT</text>
+<text class="field" x="530" y="729">FK  problem_id · BIGINT</text>
+<text class="field" x="530" y="757">UNIQUE (workbook_id, problem_id)</text>
+<path class="edge" d="M413 250 H510"/><text x="425" y="237" class="note">0..1</text><text x="470" y="277" class="note">0..N</text>
+<path class="edge" d="M413 720 H510"/><text x="426" y="707" class="note">1</text><text x="470" y="747" class="note">0..N</text>
+<path class="edge" d="M230 410 V550 H710 V610"/><text x="242" y="438" class="note">1</text><text x="723" y="596" class="note">0..N</text>
+<text x="280" y="539" class="note">같은 문제를 여러 문제집에 연결</text>
+<text x="1008" y="625" font-size="19" font-weight="700" fill="#14233c">설계의 핵심</text>
+<text x="1008" y="660" class="note">문제 1건 아래에 여러 풀이 이력</text>
+<text x="1008" y="690" class="note">문제집 삭제 시 원본 문제로 cascade 없음</text>
+<text x="1008" y="720" class="note">AI 피드백은 현재 DB에 저장하지 않음</text>
+<text x="1008" y="750" class="note">NN = 명시적인 NOT NULL</text>
+<rect x="48" y="902" width="1344" height="118" rx="12" fill="#eaf0f8"/>
+<text x="70" y="935" class="note">• solution.problem_id는 매핑상 nullable입니다. 현재 저장 서비스의 문제 연결 정책과 DB 제약은 구분합니다.</text>
+<text x="70" y="964" class="note">• URL과 (platform, problem_number)에 UNIQUE 제약은 없습니다. 조인 테이블 PK 형태는 별도로 단정하지 않습니다.</text>
+<text x="70" y="993" class="note">• 기본 snake_case 명명·문자열 길이를 가정했습니다. 실제 물리 타입·제약·정밀도는 적용된 DDL 확인이 필요합니다.</text>
+</svg>

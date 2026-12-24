@@ -18,6 +18,8 @@
 
 ## 개발 과정
 
+- [대표 화면](portfolio/screenshots.md)
+- [데이터 모델·ERD](portfolio/erd.md)
 - [설계와 개발 기록](portfolio/README.md)
 - [날짜별 개발 기록](portfolio/development-log.md)
 - [기술 사례](portfolio/case-studies/README.md)
