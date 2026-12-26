@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+<title id="title">CTR 시스템 아키텍처</title>
+<desc id="desc">React에서 Spring Boot REST API를 호출하고 Controller, Service, Repository를 통해 PostgreSQL에 접근합니다. AI 피드백은 DB 조회 트랜잭션 종료 후 Spring AI를 통해 Gemini를 호출하며 결과를 DB에 저장하지 않습니다. 포트와 프록시는 로컬 개발 기준입니다.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#526c98"/></marker></defs>
+<style>text{font-family:'Malgun Gothic','Noto Sans KR',sans-serif;fill:#14233c}.heading{font-size:23px;font-weight:700}.body{font-size:18px}.note{font-size:16px;fill:#52627a}.label{font-size:14px;fill:#52627a}.edge{fill:none;stroke:#526c98;stroke-width:2.5;marker-end:url(#arrow)}.ai{stroke-dasharray:7 5}</style>
+<rect width="1440" height="760" fill="#f5f7fb"/>
+<text x="48" y="58" font-size="30" font-weight="700">CTR · 시스템 아키텍처</text>
+<text x="48" y="89" class="note">Coding Test Recording · 현재 코드 기준 · 포트 / 프록시는 로컬 개발 환경</text>
+<rect x="48" y="135" width="320" height="440" rx="16" fill="white" stroke="#d7dfeb"/>
+<rect x="48" y="135" width="320" height="6" rx="3" fill="#3977d5"/>
+<text x="72" y="176" class="label">CLIENT · 사용자 브라우저</text>
+<text x="72" y="217" class="heading">React 19 + TypeScript</text>
+<text x="72" y="248" class="note">Vite · Tailwind CSS</text>
+<line x1="72" y1="270" x2="344" y2="270" stroke="#e4eaf3"/>
+<text x="72" y="306" class="body">문제 · 풀이 기록 / 조회</text>
+<text x="72" y="342" class="body">문제집 · 학습 활동</text>
+<text x="72" y="378" class="body">시험 일정 · D-day</text>
+<text x="72" y="414" class="body">Monaco 코드 편집기</text>
+<text x="72" y="450" class="body">AI 피드백 요청 / 표시</text>
+<rect x="72" y="477" width="272" height="76" rx="9" fill="#eef4ff"/>
+<text x="89" y="508" class="body">개발 서버 :5173</text>
+<text x="89" y="535" class="note">/api → localhost:8080</text>
+<path d="M368 310H514" class="edge"/><text x="441" y="289" class="label" text-anchor="middle">HTTP /api/*</text>
+<path d="M514 356H368" class="edge"/><text x="441" y="387" class="label" text-anchor="middle">JSON 응답</text>
+<rect x="514" y="135" width="422" height="440" rx="16" fill="white" stroke="#d7dfeb"/>
+<rect x="514" y="135" width="422" height="6" rx="3" fill="#259889"/>
+<text x="538" y="176" class="label">BACKEND · :8080</text>
+<text x="538" y="217" class="heading">Spring Boot 4 · Java 17</text>
+<rect x="538" y="242" width="374" height="54" rx="9" fill="#edf7f5"/><text x="725" y="276" class="body" text-anchor="middle">Controller · REST API / DTO</text>
+<path d="M725 296V320" class="edge"/>
+<rect x="538" y="321" width="374" height="54" rx="9" fill="#edf7f5"/><text x="725" y="355" class="body" text-anchor="middle">Service · 기록 / 조회 / 트랜잭션</text>
+<path d="M725 375V399" class="edge"/>
+<rect x="538" y="400" width="374" height="54" rx="9" fill="#edf7f5"/><text x="725" y="434" class="body" text-anchor="middle">Repository · Spring Data JPA</text>
+<path d="M530 348H522V515H538" class="edge ai"/>
+<rect x="538" y="481" width="374" height="72" rx="9" fill="#f3effb"/>
+<text x="558" y="510" class="body">SolutionFeedbackService / Client</text><text x="558" y="537" class="note">DB 조회 종료 후 Spring AI 호출</text>
+<rect x="1082" y="242" width="310" height="212" rx="16" fill="white" stroke="#d7dfeb"/>
+<rect x="1082" y="242" width="310" height="6" rx="3" fill="#3977d5"/>
+<text x="1106" y="279" class="label">DATABASE</text><text x="1106" y="316" class="heading">PostgreSQL</text>
+<text x="1106" y="353" class="body">Problem · Solution</text><text x="1106" y="384" class="body">Workbook · 연결 테이블</text><text x="1106" y="415" class="body">ExamSchedule</text>
+<path d="M912 427H1082" class="edge" marker-start="url(#arrow)"/><text x="997" y="411" class="label" text-anchor="middle">JPA / JDBC</text>
+<rect x="1082" y="481" width="310" height="94" rx="16" fill="#f3effb" stroke="#d9cdef"/>
+<text x="1106" y="517" class="heading">Gemini</text><text x="1106" y="550" class="note">OpenAI 호환 API · 외부 서비스</text>
+<path d="M912 503H1082" class="edge ai"/><text x="997" y="486" class="label" text-anchor="middle">HTTPS · 분석 요청</text>
+<path d="M1082 542H912" class="edge ai"/><text x="997" y="569" class="label" text-anchor="middle">피드백 · 사용량</text>
+<rect x="48" y="614" width="1344" height="106" rx="15" fill="#eaf0f8"/>
+<text x="72" y="650" class="body">기록 관리   화면 → REST API → Service → JPA → PostgreSQL</text>
+<text x="72" y="689" class="body">AI 피드백   저장된 본문·코드·언어 조회 → 조회 트랜잭션 종료 → Gemini → 화면 표시 (결과 DB 저장 없음)</text>
+<text x="1392" y="746" class="label" text-anchor="end">CTR / Architecture · 2026-12-26</text>
+</svg>

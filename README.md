@@ -27,6 +27,16 @@
 | 데이터베이스 | PostgreSQL · 테스트용 H2 |
 | AI | Spring AI, Gemini OpenAI 호환 API |
 
+## 시스템 아키텍처
+
+![CTR 시스템 아키텍처: React에서 Spring Boot API를 호출하고 PostgreSQL 및 Gemini에 연결하는 흐름](docs/portfolio/assets/ctr-architecture.svg)
+
+[아키텍처 이미지 크게 보기](docs/portfolio/assets/ctr-architecture.svg)
+
+- **기록 관리**: React 화면에서 REST API를 호출하면 Spring Boot의 Controller → Service → Repository 계층을 거쳐 PostgreSQL에 문제·풀이·문제집·시험 일정을 저장하거나 조회합니다.
+- **AI 피드백**: 백엔드가 저장된 문제 본문·풀이 코드·언어를 읽고, 조회 트랜잭션이 끝난 뒤 Spring AI를 통해 Gemini를 호출합니다. 피드백과 사용량은 화면에 표시하며 DB에는 저장하지 않습니다.
+- **로컬 개발**: Vite 개발 서버(`:5173`)가 `/api` 요청을 Spring Boot(`:8080`)로 프록시합니다. 이미지의 포트와 프록시는 로컬 개발 환경 기준입니다.
+
 ## 프로젝트 구조
 
 ```text
